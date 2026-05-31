@@ -43,14 +43,9 @@ jsdelivr tracks requests to the hosted skills files. View stats at:
 
 ## Running evals
 
-Evals exercise the full routing chain via an isolated Claude config (`claude-ext`) that loads only `AGENTS.md` and the per-source guides.
+Evals exercise the full routing chain via an isolated Claude config (`~/.claude-external`) that loads only `AGENTS.md` and the per-source guides. All evals live in `evals/full.json`. The scripts set `CLAUDE_CONFIG_DIR` automatically, but you can also use `alias claude-ext 'CLAUDE_CONFIG_DIR=~/.claude-external claude'` for ad-hoc manual testing.
 
-**1. Set up the external Claude alias:**
-```sh
-alias claude-ext 'CLAUDE_CONFIG_DIR=~/.claude-external claude'
-```
-
-**2. Configure `~/.claude-external/settings.json` with the required permissions:**
+**1. Configure `~/.claude-external/settings.json` with the required permissions:**
 ```json
 {
   "permissions": {
@@ -72,14 +67,17 @@ alias claude-ext 'CLAUDE_CONFIG_DIR=~/.claude-external claude'
 ```
 Without these, the agent falls back to training data instead of fetching live docs.
 
-**3. Run evals:**
+**2. Run evals:**
 
 ```sh
-python3 scripts/run-evals.py                    # full routing suite (default)
-python3 scripts/run-evals.py routing            # same; full routing suite
-python3 scripts/run-evals.py synthesis          # full synthesis suite
-python3 scripts/run-evals.py routing 4          # single eval by type/id
-python3 scripts/run-evals.py --runs 3 routing   # 3 runs per eval (variance testing)
+python3 scripts/run-evals.py                # all evals, routing-only (default, fast ~40s)
+python3 scripts/run-evals.py 4              # single eval by id
+python3 scripts/run-evals.py --runs 3       # 3 runs per eval (variance testing)
+python3 scripts/run-evals.py --full-fetch   # real fetches + answer grading (~15 min)
 ```
 
-Results are written to `results/<domain>/eval-NN-runN.md` — each file has the prompt, expected key points, actual output, and elapsed time.
+The mode flag controls how the agent runs — not which evals:
+- **routing-only (default)** — agent loads per-source guides locally and declares intended fetch URLs as `WOULD_FETCH: <url>` lines without executing them. Fast and cheap; use after `AGENTS.md` or guide changes.
+- **full-fetch** — agent makes real WebFetch calls and synthesizes a complete answer graded by an LLM judge. Use for answer-depth validation.
+
+Results are written to `results/full/eval-NN-runN.md` — each file has the prompt, expected key points, actual output, and elapsed time.

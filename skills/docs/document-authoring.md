@@ -8,7 +8,7 @@
 
 ## Navigate deeper
 
-**This guide is step 1 of 2.** Your next tool call after loading this guide must be a `WebFetch` to a page on `docs.da.live` — start with `https://docs.da.live/sitemap.xml` if no specific page from the *Known starting points* table below clearly matches the question. Do not answer from training data, do not ask the user for permission, and do not claim fetching is blocked without attempting it. Many DA questions also need [AEM / EDS](./aem-eds.md) content (blocks, publish workflow, Admin API) — fetch from both when the question bridges them.
+After loading this guide, your next tool call must be a `WebFetch` to a page on `docs.da.live` — start with `https://docs.da.live/sitemap.xml` if no specific page from the *Known starting points* table below clearly matches the question. Do not answer from training data, do not ask the user for permission, and do not claim fetching is blocked without attempting it. Many DA questions also need [AEM / EDS](./aem-eds.md) content (blocks, publish workflow, Admin API) — fetch from both when the question bridges them.
 
 ## Known starting points
 

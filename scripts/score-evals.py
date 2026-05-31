@@ -2,24 +2,25 @@
 """
 Score eval results produced by run-evals.py.
 
-Reads each per-run result file (eval-NN-runM.md), sends (expected + actual)
+Reads each per-run result file from results/full/, sends (expected + actual)
 to claude for scoring, and prints a per-eval aggregate summary.
 
 Three independent scores per eval:
   Synthesis — PASS/PARTIAL/FAIL/ERROR: did the answer address the expected key points?
+              (N/A when the result file is from routing-only dry-run mode — no answer was
+              synthesized so there is nothing to grade.)
   Guide     — LOADED/PARTIAL/MISSING: did the agent load the expected per-source guide(s)
               (skills/docs/<name>.md)? This is the AGENTS.md routing decision.
               (N/A when no expected_guides defined or result predates fetch tracking.)
-  Routing   — ROUTED/PARTIAL/UNROUTED: did the agent WebFetch the expected source(s)?
-              expected_sources may be a bare domain ("aem.live") or a domain+path prefix
+  Routing   — ROUTED/PARTIAL/UNROUTED: did the agent fetch (or intend to fetch, in
+              routing-only mode) the expected source(s)? expected_sources may be a bare
+              domain ("aem.live") or a domain+path prefix
               ("experienceleague.adobe.com/developer/commerce/storefront") — the latter
               disambiguates sources that share a host.
               (N/A when result file predates fetch tracking, or no expected_sources defined)
 
 Usage:
-    python3 scripts/score-evals.py           # scores routing results (default)
-    python3 scripts/score-evals.py routing
-    python3 scripts/score-evals.py synthesis
+    python3 scripts/score-evals.py
 """
 
 from __future__ import annotations
@@ -34,9 +35,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 REPO_ROOT = Path(__file__).parent.parent
-RESULTS_DIR = REPO_ROOT / "results"
-EVALS_DIR = REPO_ROOT / "evals"
-EVAL_TYPES = ["routing", "synthesis"]
+RESULTS_DIR = REPO_ROOT / "results" / "full"
+EVALS_FILE = REPO_ROOT / "evals" / "full.json"
 
 SCORING_PROMPT = """\
 You are scoring a skill response against a rubric. Be strict and concise.
@@ -69,7 +69,7 @@ URL_RE = re.compile(r"https?://[^\s\)\]\"'<>]+")
 # raw.githubusercontent.com or cdn.jsdelivr.net — match on the path, not the host.
 GUIDE_RE = re.compile(r"/skills/docs/([a-z0-9-]+)\.md")
 
-SYNTH_GRADE = {"PASS": "✅", "PARTIAL": "⚠️", "FAIL": "❌", "ERROR": "💥"}
+SYNTH_GRADE = {"PASS": "✅", "PARTIAL": "⚠️", "FAIL": "❌", "ERROR": "💥", "N/A": "—"}
 ROUTE_GRADE = {"ROUTED": "🔀", "PARTIAL": "⚡", "UNROUTED": "🚫", "N/A": "—"}
 GUIDE_GRADE = {"LOADED": "📘", "PARTIAL": "⚡", "MISSING": "🚫", "N/A": "—"}
 
@@ -177,7 +177,9 @@ def check_routing(expected_sources: list[str], fetched_urls: list[str] | None) -
 
 
 _TAIL_SECTIONS = (
+    "## Mode",
     "## Fetched URLs",
+    "## Intended fetches",
     "## Loaded per-source guides",
     "## Attempted but failed fetches",
 )
@@ -196,7 +198,7 @@ def extract_sections(content: str) -> tuple[str, str]:
 def extract_fetched_urls(content: str) -> list[str] | None:
     """Return fetched URLs from the result file, or None if the section is absent (old format).
 
-    Only the "## Fetched URLs" section (successful fetches) is returned; the new
+    Only the "## Fetched URLs" section (successful fetches) is returned; the
     "## Attempted but failed fetches" section is intentionally excluded so failed/denied
     fetches don't count as ROUTED.
     """
@@ -204,6 +206,23 @@ def extract_fetched_urls(content: str) -> list[str] | None:
     if m is None:
         return None
     return URL_RE.findall(m.group(1))
+
+
+def extract_intended_urls(content: str) -> list[str] | None:
+    """Return URLs the agent declared as WOULD_FETCH in routing-only dry-run mode.
+
+    Returns None when the section is absent (full-fetch result file), so the caller can
+    distinguish "no intent recorded" from "agent intended nothing".
+    """
+    m = re.search(r'\n## Intended fetches[^\n]*\n\n(.*?)(?:\n## |\Z)', content, re.DOTALL)
+    if m is None:
+        return None
+    return URL_RE.findall(m.group(1))
+
+
+def is_routing_only(content: str) -> bool:
+    """True if the result file came from a routing-only dry-run."""
+    return bool(re.search(r'\n## Mode\n\nrouting-only\b', content))
 
 
 def extract_local_guides(content: str) -> list[str]:
@@ -228,12 +247,16 @@ def parse_eval_filename(name: str) -> tuple[int, int]:
 
 
 def aggregate_synthesis(run_scores: list[str]) -> str:
-    """Majority vote; FAIL wins ties that include FAIL. All-ERROR surfaces as ERROR."""
-    counts = {"PASS": 0, "PARTIAL": 0, "FAIL": 0, "ERROR": 0}
+    """Majority vote; FAIL wins ties that include FAIL. All-ERROR surfaces as ERROR.
+
+    All-N/A surfaces as N/A (routing-only runs have no synthesized answer to grade).
+    """
+    if run_scores and all(s == "N/A" for s in run_scores):
+        return "N/A"
+    counts = {"PASS": 0, "PARTIAL": 0, "FAIL": 0, "ERROR": 0, "N/A": 0}
     for s in run_scores:
         counts[s] = counts.get(s, 0) + 1
-    # Exclude ERROR runs from the vote; surface ERROR only when all runs failed
-    valid = [s for s in run_scores if s != "ERROR"]
+    valid = [s for s in run_scores if s not in ("ERROR", "N/A")]
     if not valid:
         return "ERROR"
     n = len(valid)
@@ -278,35 +301,49 @@ def aggregate_guides(run_scores: list[str]) -> str:
     return "PARTIAL"
 
 
-def load_expected_sources(eval_type: str) -> dict[int, list[str]]:
-    """Return {eval_id: [source, ...]} from the eval JSON for this type."""
-    evals_path = EVALS_DIR / f"{eval_type}.json"
-    if not evals_path.exists():
+def load_expected_sources() -> dict[int, list[str]]:
+    """Return {eval_id: [source, ...]} from evals/full.json."""
+    if not EVALS_FILE.exists():
         return {}
-    data = json.loads(evals_path.read_text())
+    data = json.loads(EVALS_FILE.read_text())
     return {ev["id"]: ev.get("expected_sources", []) for ev in data.get("evals", [])}
 
 
-def load_expected_guides(eval_type: str) -> dict[int, list[str]]:
-    """Return {eval_id: [guide_name, ...]} from the eval JSON for this type."""
-    evals_path = EVALS_DIR / f"{eval_type}.json"
-    if not evals_path.exists():
+def load_expected_guides() -> dict[int, list[str]]:
+    """Return {eval_id: [guide_name, ...]} from evals/full.json."""
+    if not EVALS_FILE.exists():
         return {}
-    data = json.loads(evals_path.read_text())
+    data = json.loads(EVALS_FILE.read_text())
     return {ev["id"]: ev.get("expected_guides", []) for ev in data.get("evals", [])}
 
 
 def _score_one(eval_id: int, run: int, path: Path, expected_sources: list[str],
                expected_guides: list[str]) -> tuple[int, int, dict, str]:
-    """Score one result file. Returns (eval_id, run, score_dict, status_line)."""
+    """Score one result file. Returns (eval_id, run, score_dict, status_line).
+
+    In routing-only mode (the result file's `## Mode` header marks it as dry-run):
+      - The Routing dimension is computed from `## Intended fetches` URLs.
+      - The Synthesis dimension is N/A — there's no answer to grade.
+    """
     content = path.read_text()
     expected, actual = extract_sections(content)
     fetched_urls = extract_fetched_urls(content)
+    intended_urls = extract_intended_urls(content)
     locally_read_guides = extract_local_guides(content)
+    routing_only = is_routing_only(content)
     label = f"eval-{eval_id:02d}" + (f"-run{run}" if run else "")
-    scored = score_result(expected, actual)
-    guided = check_guides(expected_guides, fetched_urls, locally_read_guides)
-    routed = check_routing(expected_sources, fetched_urls)
+
+    if routing_only:
+        # Skip the LLM judge — no synthesized answer in dry-run mode.
+        scored = {"score": "N/A", "hit": "", "miss": "", "note": "routing-only dry-run"}
+        # Use intended URLs for the Routing dimension when present.
+        url_signal = intended_urls if intended_urls is not None else []
+    else:
+        scored = score_result(expected, actual)
+        url_signal = fetched_urls
+
+    guided = check_guides(expected_guides, url_signal, locally_read_guides)
+    routed = check_routing(expected_sources, url_signal)
     synth_emoji = SYNTH_GRADE.get(scored["score"], "?")
     guide_emoji = GUIDE_GRADE.get(guided["score"], "?")
     route_emoji = ROUTE_GRADE.get(routed["score"], "?")
@@ -328,25 +365,24 @@ def _score_one(eval_id: int, run: int, path: Path, expected_sources: list[str],
     }, "\n".join(lines)
 
 
-def score_eval_type(eval_type: str, workers: int | None = None) -> dict:
-    type_results = RESULTS_DIR / eval_type
-    if not type_results.exists():
-        print(f"  [skip] no results for {eval_type} — run run-evals.py first")
+def score_evals(workers: int | None = None) -> dict:
+    if not RESULTS_DIR.exists():
+        print(f"  [skip] no results at {RESULTS_DIR} — run run-evals.py first")
         return {}
 
-    result_files = sorted(type_results.glob("eval-*.md"))
+    result_files = sorted(RESULTS_DIR.glob("eval-*.md"))
     if not result_files:
-        print(f"  [skip] no eval-*.md files in {type_results}")
+        print(f"  [skip] no eval-*.md files in {RESULTS_DIR}")
         return {}
 
-    expected_sources_map = load_expected_sources(eval_type)
-    expected_guides_map = load_expected_guides(eval_type)
+    expected_sources_map = load_expected_sources()
+    expected_guides_map = load_expected_guides()
 
     if workers is None:
         workers = max(1, len(result_files))
 
     print(f"\n{'='*60}")
-    print(f"Scoring: {eval_type}  ({len(result_files)} result files, {workers} workers)")
+    print(f"Scoring: {len(result_files)} result files, {workers} workers")
     print(f"{'='*60}")
 
     by_eval: dict[int, list] = defaultdict(list)
@@ -395,35 +431,36 @@ def score_eval_type(eval_type: str, workers: int | None = None) -> dict:
     return eval_results
 
 
-def print_summary(all_results: dict[str, dict[int, dict]]):
-    if not all_results:
+def print_summary(eval_results: dict[int, dict]):
+    if not eval_results:
         return
     print(f"\n{'='*60}")
     print("SUMMARY (per-eval, with run-by-run consistency)")
     print(f"{'='*60}")
-    synth_totals: dict[str, int] = {"PASS": 0, "PARTIAL": 0, "FAIL": 0, "ERROR": 0}
+    synth_totals: dict[str, int] = {"PASS": 0, "PARTIAL": 0, "FAIL": 0, "ERROR": 0, "N/A": 0}
     guide_totals: dict[str, int] = {"LOADED": 0, "PARTIAL": 0, "MISSING": 0, "N/A": 0}
     route_totals: dict[str, int] = {"ROUTED": 0, "PARTIAL": 0, "UNROUTED": 0, "N/A": 0}
-    for skill, eval_results in all_results.items():
-        for eval_id, scores in sorted(eval_results.items()):
-            synth_runs = scores["synthesis"]
-            guide_runs = scores["guide"]
-            route_runs = scores["routing"]
-            grades_str = "".join(SYNTH_GRADE.get(s, "?") for s in synth_runs)
-            synth_agg = aggregate_synthesis(synth_runs)
-            guide_agg = aggregate_guides(guide_runs)
-            route_agg = aggregate_routing(route_runs)
-            synth_emoji = SYNTH_GRADE.get(synth_agg, "?")
-            guide_emoji = GUIDE_GRADE.get(guide_agg, "?")
-            route_emoji = ROUTE_GRADE.get(route_agg, "?")
-            synth_totals[synth_agg] = synth_totals.get(synth_agg, 0) + 1
-            guide_totals[guide_agg] = guide_totals.get(guide_agg, 0) + 1
-            route_totals[route_agg] = route_totals.get(route_agg, 0) + 1
-            print(f"  {grades_str}  →  {synth_emoji} {synth_agg:<7}  {guide_emoji} {guide_agg:<8}  {route_emoji} {route_agg:<10}  {skill}/eval-{eval_id:02d}")
+    for eval_id, scores in sorted(eval_results.items()):
+        synth_runs = scores["synthesis"]
+        guide_runs = scores["guide"]
+        route_runs = scores["routing"]
+        grades_str = "".join(SYNTH_GRADE.get(s, "?") for s in synth_runs)
+        synth_agg = aggregate_synthesis(synth_runs)
+        guide_agg = aggregate_guides(guide_runs)
+        route_agg = aggregate_routing(route_runs)
+        synth_emoji = SYNTH_GRADE.get(synth_agg, "?")
+        guide_emoji = GUIDE_GRADE.get(guide_agg, "?")
+        route_emoji = ROUTE_GRADE.get(route_agg, "?")
+        synth_totals[synth_agg] = synth_totals.get(synth_agg, 0) + 1
+        guide_totals[guide_agg] = guide_totals.get(guide_agg, 0) + 1
+        route_totals[route_agg] = route_totals.get(route_agg, 0) + 1
+        print(f"  {grades_str}  →  {synth_emoji} {synth_agg:<7}  {guide_emoji} {guide_agg:<8}  {route_emoji} {route_agg:<10}  eval-{eval_id:02d}")
 
-    total = sum(synth_totals.values())
+    synth_n = synth_totals["PASS"] + synth_totals["PARTIAL"] + synth_totals["FAIL"]
+    synth_na = synth_totals["N/A"]
     error_note = f"  💥 {synth_totals['ERROR']} errors" if synth_totals["ERROR"] else ""
-    print(f"\n  Synthesis ({total} evals): ✅ {synth_totals['PASS']}  ⚠️ {synth_totals['PARTIAL']}  ❌ {synth_totals['FAIL']}{error_note}")
+    synth_na_note = f"  (+ {synth_na} N/A — routing-only)" if synth_na else ""
+    print(f"\n  Synthesis ({synth_n} evals): ✅ {synth_totals['PASS']}  ⚠️ {synth_totals['PARTIAL']}  ❌ {synth_totals['FAIL']}{error_note}{synth_na_note}")
 
     guide_n = guide_totals["LOADED"] + guide_totals["PARTIAL"] + guide_totals["MISSING"]
     guide_na = guide_totals["N/A"]
@@ -440,13 +477,6 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description="Score eval results produced by run-evals.py")
     parser.add_argument(
-        "eval_type",
-        nargs="?",
-        default="routing",
-        choices=EVAL_TYPES,
-        help=f"Eval set to score (default: routing). Choices: {', '.join(EVAL_TYPES)}",
-    )
-    parser.add_argument(
         "--workers",
         type=int,
         default=None,
@@ -458,9 +488,8 @@ def main():
     if args.workers is not None and args.workers < 1:
         parser.error("--workers must be at least 1")
 
-    result = score_eval_type(args.eval_type, workers=args.workers)
-    all_results = {args.eval_type: result} if result else {}
-    print_summary(all_results)
+    result = score_evals(workers=args.workers)
+    print_summary(result)
 
 
 if __name__ == "__main__":
