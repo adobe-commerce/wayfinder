@@ -63,7 +63,7 @@
     {
       "id": 6,
       "prompt": "How do I create a new custom block for my EDS storefront? I want to build a featured-products block that shows a hardcoded list of SKUs.",
-      "expected_output": "Should explain the block structure: blocks/<name>/<name>.js exporting a default decorate(block) function, optional <name>.css. Should explain how to read block config from DA using readBlockConfig. Should note blocks are triggered by EDS based on section markup in DA. Should advise checking the Storefront documentation and the user's existing blocks/ directory for current block patterns and repo conventions.",
+      "expected_output": "Should explain the block structure: blocks/<name>/<name>.js exporting a default decorate(block) function, optional <name>.css. Should explain how to read block config from DA using readBlockConfig. Should note blocks are triggered by EDS based on section markup in DA. Should note that block authoring is an EDS-layer concern and advise checking the user's existing blocks/ directory for repo conventions. EDS docs are the primary source; Storefront docs are not needed for basic block structure.",
       "expected_sources": [
         "aem.live"
       ],

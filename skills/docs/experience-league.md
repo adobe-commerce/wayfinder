@@ -9,7 +9,7 @@
 
 ## Navigate deeper
 
-ExL Commerce has no `llms.txt`. Fetch the hub or `commerce.md` to discover sections, then fetch the relevant section page(s). The hub returns navigable content with direct links. The ExL search page is JavaScript-rendered and not useful for WebFetch — use a site-scoped search instead.
+**This guide is step 1 of 2.** Your next tool call after loading this guide must be a `WebFetch` to a page on `experienceleague.adobe.com/en/docs/commerce` — start with `https://experienceleague.adobe.com/en/docs/commerce.md` (the hub index) if no specific page from the *Known starting points* table below clearly matches the question. Do not answer from training data, do not ask the user for permission, and do not claim fetching is blocked without attempting it. ExL Commerce has no `llms.txt`. The hub returns navigable content with direct links. The ExL search page is JavaScript-rendered and not useful for WebFetch — use a site-scoped search instead.
 
 ## Known starting points
 

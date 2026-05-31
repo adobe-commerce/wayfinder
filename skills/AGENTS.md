@@ -31,25 +31,27 @@ Understanding the stack prevents mis-routing:
 
 ## Operating principles
 
-1. **Fetch first, name names second.** Do not guess specific names — container names, slot names, config keys, header names, CLI commands, GraphQL fields, Admin paths, URLs, module names, block names, or DA URL patterns. If your answer names any of these, you must have fetched it from the official docs, read it from the user's repo, or read it from a boilerplate reference repo in this session.
+1. **Fetch first, name names second.** Do not guess specific names — container names, slot names, config keys, header names, CLI commands, GraphQL fields, Admin paths, URLs, module names, block names, or DA URL patterns. If your answer names any of these, you must have fetched it from the official docs, read it from the user's repo, or read it from a boilerplate reference repo in this session. **WebFetch is available** — always attempt to fetch the relevant documentation. Do not refuse, ask permission, or claim fetching is blocked without first trying. Only if an actual WebFetch call returns an error or empty result should you fall back: in that case, say so explicitly, name the failed URL, and direct the user to the **Human docs** URL from the routing table for the relevant source — never to `llms.txt`, agent markdown indexes (e.g. `commerce.md`), or wayfinder guide files (`AGENTS.md`, `./docs/*.md`, `cdn.jsdelivr.net/.../wayfinder/...`).
 2. **Read local code first.** If filesystem access is available, read relevant files before answering. Local code reflects current state and takes precedence over docs — but confirm it's up to date before treating it as authoritative. For storefront layout/DOM questions with no local code, fall back to the boilerplate reference repos.
 3. **Public sources only, no invented URLs.** Only cite URLs you retrieved in this session or that appear in this file or the per-source guide you loaded.
 4. **Cite sources.** Attribute claims to the doc URL used. If the answer isn't in the docs, say so and direct to official Adobe support — do not speculate.
-5. **Verify relevance after fetching.** After fetching each per-source guide or documentation page (not this file), confirm it contains what you need before citing it. If sub-agent spawning is available, spawn one with: "Does this document contain the information needed to answer this question: [insert the user's actual question here]? If yes, respond 'yes' and quote the specific strings that answer it, clearly delimited. If no, respond 'no'. Do not spawn further sub-agents." If the sub-agent responds 'no', skip that source and continue to the next. If sub-agent spawning is unavailable, perform this relevance check inline before citing.
+5. **Confirm before citing.** After fetching a documentation page, scan it for the specific strings that answer the question before writing your response. If the page does not contain a direct answer, say so and try the next source — do not infer or extrapolate from adjacent content.
 
 ## Documentation routing
 
 Use this table to pick the right source(s), then read the linked per-source guide before fetching docs.
 
-| User or repo context | Documentation | Entry point | Per-source guide |
-| --- | --- | --- | --- |
-| EDS / AEM Sites — foundational delivery layer for all EDS sites: project setup, code sync (GitHub App), local dev (`aem up`, AEM CLI), block authoring pattern, Sidekick install and publish workflow, CDN/caching, spreadsheets (metadata, nav, redirects, placeholders, fragments), section metadata, generic CSS/JS patterns | **AEM / EDS (aem.live)** | [llms.txt](https://www.aem.live/llms.txt) | [aem-eds.md](./docs/aem-eds.md) |
-| Commerce storefront — the commerce layer on top of EDS: drop-in components (cart, checkout, auth, product list, PDP), commerce-specific blocks, `scripts/__dropins__/`, `scripts/initializers/`, `build.mjs`, Storefront Configuration (endpoints, feature flags), drop-in containers/slots API, ACO/ACCS wiring from the front end | **Adobe Commerce Storefront** | [llms.txt](https://experienceleague.adobe.com/developer/commerce/storefront/llms.txt) | [storefront.md](./docs/storefront.md) |
-| Product, merchant, and operations docs: Admin, catalog, orders, B2B, cloud (PaaS/SaaS), upgrades, Live Search/Catalog Service, ACO catalog views and price books, knowledge base | **Experience League (Commerce)** | [commerce.md](https://experienceleague.adobe.com/en/docs/commerce.md) | [experience-league.md](./docs/experience-league.md) |
-| Document Authoring (DA) — the authoring tool and its setup: DA org/site creation, DA permissions and access control, authoring workflow inside da.live, DA-specific features (variables, reusable content, DA library) | **Document Authoring** | [docs.da.live](https://docs.da.live/) | [document-authoring.md](./docs/document-authoring.md) |
-| Developer platform: extensibility, App Builder, web APIs, API Mesh, integration patterns | **Adobe Commerce Developer** | [developer.adobe.com/commerce](https://developer.adobe.com/commerce) | [commerce-developer.md](./docs/commerce-developer.md) |
+| User or repo context | Documentation | Entry point (agents) | Human docs (users) | Per-source guide |
+| --- | --- | --- | --- | --- |
+| EDS / AEM Sites — use this source for anything about the *delivery layer*, regardless of whether the repo is a Commerce storefront: EDS Configuration Service (replaces `fstab.yaml`), code sync (GitHub App), local dev (`aem up`, AEM CLI), block authoring pattern, Sidekick install/publish, CDN/caching, spreadsheets (metadata, nav, redirects, placeholders, fragments), section metadata, generic CSS/JS patterns | **AEM / EDS (aem.live)** | [llms.txt](https://www.aem.live/llms.txt) | [www.aem.live/docs/](https://www.aem.live/docs/) | [aem-eds.md](./docs/aem-eds.md) |
+| Commerce storefront — the commerce layer on top of EDS: drop-in components (cart, checkout, auth, product list, PDP), commerce-specific blocks, `scripts/__dropins__/`, `scripts/initializers/`, `build.mjs`, Storefront Configuration (endpoints, feature flags), drop-in containers/slots API, ACO/ACCS wiring from the front end | **Adobe Commerce Storefront** | [llms.txt](https://experienceleague.adobe.com/developer/commerce/storefront/llms.txt) | [experienceleague.adobe.com/developer/commerce/storefront/](https://experienceleague.adobe.com/developer/commerce/storefront/) | [storefront.md](./docs/storefront.md) |
+| Product, merchant, and operations docs: Admin, catalog, orders, B2B, cloud (PaaS/SaaS), upgrades, Live Search/Catalog Service, ACO catalog views and price books, knowledge base | **Experience League (Commerce)** | [commerce.md](https://experienceleague.adobe.com/en/docs/commerce.md) | [experienceleague.adobe.com/en/docs/commerce](https://experienceleague.adobe.com/en/docs/commerce) | [experience-league.md](./docs/experience-league.md) |
+| Document Authoring (DA) — the authoring tool and its setup: DA org/site creation, DA permissions and access control, authoring workflow inside da.live, DA-specific features (variables, reusable content, DA library) | **Document Authoring** | [docs.da.live](https://docs.da.live/) | [docs.da.live](https://docs.da.live/) | [document-authoring.md](./docs/document-authoring.md) |
+| Developer platform: extensibility, App Builder, web APIs, API Mesh, integration patterns | **Adobe Commerce Developer** | [developer.adobe.com/commerce](https://developer.adobe.com/commerce) | [developer.adobe.com/commerce](https://developer.adobe.com/commerce) | [commerce-developer.md](./docs/commerce-developer.md) |
 
 Many questions span multiple sources. Identify every relevant source first, load each per-source guide, then fetch docs.
+
+**Deriving a human URL without the table:** for `llms.txt` sites (aem.live, storefront), use the human docs homepage from the table — never link users to `llms.txt`. For Experience League `*.md` indexes (e.g. `commerce.md`), strip the `.md` suffix. `developer.adobe.com` and `docs.da.live` URLs are already human-readable.
 
 ---
 
@@ -126,6 +128,7 @@ If filesystem access is not available, ask the user to share relevant files. For
 | Configure Live Search in Admin or sync issues | [Experience League](./docs/experience-league.md) |
 | "Not permitted" in da.live or DA site ACL | [Document Authoring](./docs/document-authoring.md) |
 | Create a new DA org, DA site, or connect DA to an EDS repo | [Document Authoring](./docs/document-authoring.md) for DA org/site setup + [AEM / EDS](./docs/aem-eds.md) for fstab.yaml / EDS Configuration Service wiring |
+| EDS Configuration Service, `admin.hlx.page/config/`, site configuration JSON | [AEM / EDS](./docs/aem-eds.md) — Configuration Service is the EDS replacement for `fstab.yaml` |
 | GraphQL mesh or App Builder webhook | [Commerce Developer docs](./docs/commerce-developer.md) |
 | B2B company accounts in Admin | [Experience League](./docs/experience-league.md) |
 | `scripts/__dropins__/` or `commerce.js` in repo | [Storefront](./docs/storefront.md) |
@@ -133,6 +136,7 @@ If filesystem access is not available, ask the user to share relevant files. For
 | ACO catalog views, price books, tenant IDs | [Experience League](./docs/experience-league.md) |
 | Sidekick install or publish workflow | [AEM / EDS](./docs/aem-eds.md) |
 | CORS errors on storefront requests to backend | [Storefront](./docs/storefront.md) for front-end symptoms + [Experience League](./docs/experience-league.md) for backend CORS config |
+| CORS errors on storefront requests to the ACO (Commerce Optimizer) GraphQL endpoint | [Experience League](./docs/experience-league.md) — ACO CORS is managed through the ACO tenant configuration, not via `.htaccess` or Nginx; contact Adobe support if the endpoint is not returning the correct CORS headers |
 | Custom product attribute on PDP (e.g. `warranty_info`) | [Storefront](./docs/storefront.md) for `overrideGQLOperations` in `build.mjs` + [Experience League](./docs/experience-league.md) for enabling "Use in GraphQL" on the attribute in Admin |
 
 When the repository itself indicates the stack (e.g. `blocks/commerce-*`, drop-in imports, `da.live` links in README), treat that as a strong signal for the matching row above.

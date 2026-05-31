@@ -11,7 +11,9 @@ The eval system tests whether AGENTS.md routes questions to the right documentat
 | `evals/routing.json` | Tests non-obvious routing decisions — questions where the agent could plausibly mis-route or answer from training data | 12 | Default; run whenever AGENTS.md or a linked per-source guide changes |
 | `evals/synthesis.json` | Tests answer depth and coverage within an already-routed source | 24 | Pre-merge / milestone validation |
 
-Each eval has an `expected_sources` field listing the domain(s) the agent must fetch and cite. The scoring system measures three independent dimensions: Synthesis (answer quality), Citation (did cited URLs match expected domains?), and Fetched (did tool-call traces show actual WebFetch calls to those domains?).
+Each eval has an `expected_sources` field listing the source(s) the agent must fetch (a bare domain like `aem.live`, or a domain + path prefix like `experienceleague.adobe.com/developer/commerce/storefront` to disambiguate sources that share a host). Routing evals additionally declare `expected_guides` — the per-source guide file(s) under `skills/docs/` that the agent should load.
+
+The scoring system measures three independent dimensions: Synthesis (answer quality), Guide (did the agent load the expected per-source guide from `skills/docs/`?), and Routing (did WebFetch calls hit the expected source domains or path prefixes?).
 
 ### Running evals
 
@@ -49,6 +51,6 @@ cp -r results/synthesis results-archive/$(date +%Y-%m-%d)-synthesis
 
 ### Adding or changing evals
 
-- **Routing eval** (`routing.json`): add when a new routing table row is added to AGENTS.md, or when a question type is known to mis-route. Each entry needs `expected_sources` (the domain(s) the agent must fetch). Aim to keep the routing set to ~3-4 per major source row.
-- **Synthesis eval** (`synthesis.json`): add when you want to track answer depth for a specific topic. `expected_sources` is still required.
+- **Routing eval** (`routing.json`): add when a new routing table row is added to AGENTS.md, or when a question type is known to mis-route. Each entry needs `expected_sources` (domain or domain+path-prefix) and `expected_guides` (per-source guide filename(s) without `.md`, e.g. `storefront`). Aim to keep the routing set to ~3-4 per major source row.
+- **Synthesis eval** (`synthesis.json`): add when you want to track answer depth for a specific topic. `expected_sources` is still required; `expected_guides` is optional since synthesis evals focus on answer depth rather than routing.
 - Each eval must have a unique `id` within its file and a `domain` field (e.g. `commerce-storefront`) for result labeling.
