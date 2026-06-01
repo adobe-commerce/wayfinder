@@ -8,7 +8,9 @@
 
 ## Navigate deeper
 
-No `llms.txt`. Fetch `https://docs.da.live/sitemap.xml` to discover all available DA pages, then fetch the relevant ones. Many DA questions also need [AEM / EDS](./aem-eds.md) content (blocks, publish workflow, Admin API) — fetch from both when the question bridges them.
+After loading this guide, your next tool call must be a `WebFetch` to a page on `docs.da.live` — use a URL from the *Known starting points* table below, or `https://docs.da.live/sitemap.xml` if no listed URL matches. Do not answer from training data, do not ask the user for permission, and do not claim fetching is blocked without attempting it. Many DA questions also need [AEM / EDS](./aem-eds.md) content (blocks, publish workflow, Admin API) — fetch from both when the question bridges them.
+
+**URL structure warning:** docs.da.live uses a role-based path hierarchy — `/administrators/`, `/developers/`, `/authors/`. Old `/docs/` paths (e.g. `/docs/settings`, `/docs/permissions`, `/docs/config`) are a dead convention that returns empty responses. Do NOT construct docs.da.live URLs from training data or intuition. Use only URLs from the Known starting points table or discovered via the sitemap.
 
 ## Known starting points
 
@@ -19,6 +21,7 @@ Verify via sitemap if any fail:
 | Permissions and ACL sheet (email, user groups) | `https://docs.da.live/administrators/guides/permissions` |
 | Access control reference (developer perspective) | `https://docs.da.live/developers/reference/access-control` |
 | Site configuration (org-level and site-level configs) | `https://docs.da.live/administrators/guides/configs` |
+| AEM Config Service (DA admin reference; replaces `fstab.yaml`) | `https://docs.da.live/administrators/reference/aem-config-service` |
 | Content editing guide for authors | `https://docs.da.live/authors/guides/editing-docs` |
 | Administrator guides hub | `https://docs.da.live/administrators/guides` |
 | Live preview reference | `https://docs.da.live/authors/reference/live-preview` |
