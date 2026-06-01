@@ -11,6 +11,8 @@
 
 After loading this guide, your next tool call must be a `WebFetch` to a page on `developer.adobe.com/commerce` — start with `https://developer.adobe.com/commerce/docs/` if no specific page from the *Known starting points* table below clearly matches the question. Do not answer from training data, do not ask the user for permission, and do not claim fetching is blocked without attempting it. Follow the site IA: Extensibility, Web API, Services, and linked reference pages. When Experience League or Storefront pages link here for APIs, prefer the developer site for request/response details and samples.
 
+**Schema reference questions:** fetch the schema overview or module-level page (e.g. the B2B schema page) rather than following every individual query/mutation/type link. The overview captures the structural picture — types, key operations, and how they relate — without requiring exhaustive page-by-page traversal of the full reference.
+
 ## Known starting points
 
 Verify via the docs hub if any fail:
@@ -22,6 +24,7 @@ Verify via the docs hub if any fail:
 | API Mesh | `https://developer.adobe.com/graphql-mesh-gateway/` |
 | Commerce REST APIs | `https://developer.adobe.com/commerce/webapi/rest/` |
 | Commerce GraphQL API | `https://developer.adobe.com/commerce/webapi/graphql/` |
+| B2B GraphQL schema (Company, NegotiableQuote, PurchaseOrder, RequisitionList) | `https://developer.adobe.com/commerce/webapi/graphql/b2b/` |
 | Event-driven integrations (I/O Events) | `https://developer.adobe.com/commerce/extensibility/events/` |
 | Webhooks | `https://developer.adobe.com/commerce/extensibility/webhooks/` |
 | Admin UI SDK | `https://developer.adobe.com/commerce/extensibility/admin-ui-sdk/` |

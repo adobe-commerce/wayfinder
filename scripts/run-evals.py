@@ -60,6 +60,14 @@ This is a fast routing-decision check. WebFetch is disallowed in this session.
    WOULD_FETCH: <full-url>
 4. STOP. Do NOT call WebFetch (it will fail). Do NOT write a prose answer.
 
+CRITICAL CONSTRAINTS — violations cause eval failures:
+- You MUST emit at least one WOULD_FETCH line for every per-source guide you read.
+  If you read N guides, output at least N WOULD_FETCH lines.
+- Do NOT answer the question in prose — not even a one-sentence summary.
+  Your entire output must be WOULD_FETCH lines, nothing else.
+- Even when the answer is obvious from the guide or prior knowledge, you must still
+  declare which documentation URLs you would fetch to verify it.
+
 Example output for an EDS placeholders question:
 WOULD_FETCH: https://www.aem.live/docs/placeholders
 WOULD_FETCH: https://www.aem.live/developer/spreadsheets

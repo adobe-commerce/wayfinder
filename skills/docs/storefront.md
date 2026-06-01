@@ -15,6 +15,14 @@ After loading this guide, your next tool call must be a `WebFetch` to `https://e
 
 Common bundle topics include: initial setup and boilerplate configuration, drop-in installation, drop-in customization (containers/slots/event bus), GraphQL customization (`overrideGQLOperations` in `build.mjs`), Storefront Configuration reference, and troubleshooting ($0 prices, 418 errors, CORS, drop-ins not loading).
 
+## Known starting points
+
+Verify via the index if any fail:
+
+| Topic | URL |
+| --- | --- |
+| Price book setup and ACO catalog view / Price Book wiring | `https://experienceleague.adobe.com/developer/commerce/storefront/setup/configuration/price-book-setup` |
+
 ## Site-scoped fallback search
 
 ```

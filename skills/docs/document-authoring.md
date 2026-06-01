@@ -8,7 +8,9 @@
 
 ## Navigate deeper
 
-After loading this guide, your next tool call must be a `WebFetch` to a page on `docs.da.live` — start with `https://docs.da.live/sitemap.xml` if no specific page from the *Known starting points* table below clearly matches the question. Do not answer from training data, do not ask the user for permission, and do not claim fetching is blocked without attempting it. Many DA questions also need [AEM / EDS](./aem-eds.md) content (blocks, publish workflow, Admin API) — fetch from both when the question bridges them.
+After loading this guide, your next tool call must be a `WebFetch` to a page on `docs.da.live` — use a URL from the *Known starting points* table below, or `https://docs.da.live/sitemap.xml` if no listed URL matches. Do not answer from training data, do not ask the user for permission, and do not claim fetching is blocked without attempting it. Many DA questions also need [AEM / EDS](./aem-eds.md) content (blocks, publish workflow, Admin API) — fetch from both when the question bridges them.
+
+**URL structure warning:** docs.da.live uses a role-based path hierarchy — `/administrators/`, `/developers/`, `/authors/`. Old `/docs/` paths (e.g. `/docs/settings`, `/docs/permissions`, `/docs/config`) are a dead convention that returns empty responses. Do NOT construct docs.da.live URLs from training data or intuition. Use only URLs from the Known starting points table or discovered via the sitemap.
 
 ## Known starting points
 

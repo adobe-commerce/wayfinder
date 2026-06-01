@@ -21,7 +21,8 @@ Verify current URL via the index if any fail:
 | EDS Configuration Service | `https://www.aem.live/docs/config-service-setup` |
 | Block markup, sections, and block patterns | `https://www.aem.live/developer/markup-sections-blocks.md` |
 | Content scheduling | `https://www.aem.live/developer/content-scheduling.md` |
-| Admin API (Storefront Configuration, content source, sync) | `https://www.aem.live/docs/admin.html` |
+| Admin API — authentication, force resync (POST to re-pull code/content), sync status | `https://www.aem.live/docs/admin.html` |
+| CDN behavior, case-sensitivity, caching TTLs, push invalidation setup | `https://www.aem.live/docs/caching.md` |
 | Custom headers | `https://www.aem.live/docs/custom-headers.md` |
 | Sidekick (preview/publish browser extension) | `https://www.aem.live/docs/sidekick.md` |
 | Go-live checklist, CDN setup | `https://www.aem.live/docs/go-live-checklist.md` |

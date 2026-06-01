@@ -409,7 +409,7 @@
     {
       "id": 36,
       "prompt": "What does the GraphQL Schema look like for Adobe Commerce B2B Sites?",
-      "expected_output": "Should explain the schema reference on the Adobe Developer Docs site. Should identify the B2B schema that is available, how it differs from B2C Schema, and how to use it.",
+      "expected_output": "Should explain the schema reference on the Adobe Developer Docs site. Should identify the key B2B-specific types that do not exist in the standard B2C schema: Company (company hierarchy, credit, roles, teams), NegotiableQuote, PurchaseOrder, and RequisitionList. Should explain how to use the schema \u2014 that B2B operations require a customer authentication token, and should reference the interactive schema explorer or the B2B module documentation on developer.adobe.com. Should fetch from the B2B schema section of developer.adobe.com/commerce/webapi/graphql/ rather than crawling individual operation reference pages.",
       "expected_sources": [
         "developer.adobe.com/commerce/webapi/graphql/"
       ],
