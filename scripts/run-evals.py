@@ -256,7 +256,7 @@ def run_eval(prompt: str, cwd: Path, timeout: int = 300, max_fetches: int = DEFA
     return text_output, fetched_ok, fetched_failed, read_guides, intended_urls, elapsed
 
 
-def save_result(eval_id: int, run: int, domain: str, prompt: str, expected: str, actual: str, elapsed: float,
+def save_result(eval_id: int, run: int, prompt: str, expected: str, actual: str, elapsed: float,
                 fetched_ok: list[str] | None = None, fetched_failed: list[str] | None = None,
                 read_guides: list[str] | None = None, intended_urls: list[str] | None = None,
                 routing_only: bool = False) -> Path:
@@ -278,7 +278,7 @@ def save_result(eval_id: int, run: int, domain: str, prompt: str, expected: str,
     appendix = ("\n" + "\n\n".join(sections) + "\n") if sections else ""
 
     path.write_text(
-        f"# {domain} — eval {eval_id} run {run}\n\n"
+        f"# eval {eval_id} run {run}\n\n"
         f"**Time:** {elapsed:.1f}s\n\n"
         f"## Prompt\n\n{prompt}\n\n"
         f"## Expected key points\n\n{expected}\n\n"
@@ -291,13 +291,12 @@ def save_result(eval_id: int, run: int, domain: str, prompt: str, expected: str,
 def _execute_one(ev: dict, run: int, cwd: Path, model: str | None = None, routing_only: bool = False) -> str:
     """Run one (eval, run) and return a status line to print."""
     eval_id = ev["id"]
-    domain = ev.get("domain", "full")
     prompt = ev["prompt"]
     expected = ev["expected_output"]
     try:
         actual, fetched_ok, fetched_failed, read_guides, intended_urls, elapsed = run_eval(
             prompt, cwd, model=model, routing_only=routing_only)
-        path = save_result(eval_id, run, domain, prompt, expected, actual, elapsed,
+        path = save_result(eval_id, run, prompt, expected, actual, elapsed,
                            fetched_ok, fetched_failed, read_guides, intended_urls, routing_only)
         note_parts = []
         if intended_urls:
