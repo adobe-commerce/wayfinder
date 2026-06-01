@@ -43,31 +43,7 @@ jsdelivr tracks requests to the hosted skills files. View stats at:
 
 ## Running evals
 
-Evals exercise the full routing chain via an isolated Claude config (`~/.claude-external`) that loads only `AGENTS.md` and the per-source guides. All evals live in `evals/full.json`. The scripts set `CLAUDE_CONFIG_DIR` automatically, but you can also use `alias claude-ext 'CLAUDE_CONFIG_DIR=~/.claude-external claude'` for ad-hoc manual testing.
-
-**1. Configure `~/.claude-external/settings.json` with the required permissions:**
-```json
-{
-  "permissions": {
-    "allow": [
-      "WebSearch",
-      "WebFetch(domain:experienceleague.adobe.com)",
-      "WebFetch(domain:www.aem.live)",
-      "WebFetch(domain:aem.live)",
-      "WebFetch(domain:da.live)",
-      "WebFetch(domain:docs.da.live)",
-      "WebFetch(domain:cdn.jsdelivr.net)",
-      "WebFetch(domain:github.com)",
-      "WebFetch(domain:raw.githubusercontent.com)",
-      "WebFetch(domain:developer.adobe.com)"
-    ]
-  },
-  "skipAutoPermissionPrompt": true
-}
-```
-Without these, the agent falls back to training data instead of fetching live docs.
-
-**2. Run evals:**
+Evals exercise the full routing chain via an isolated Claude config (`~/.claude-external`) that loads only `AGENTS.md` and the per-source guides. All evals live in `evals/full.json`. The scripts set `CLAUDE_CONFIG_DIR` automatically.
 
 ```sh
 python3 scripts/run-evals.py                # all evals, routing-only (default, fast ~40s)
@@ -77,7 +53,24 @@ python3 scripts/run-evals.py --full-fetch   # real fetches + answer grading (~15
 ```
 
 The mode flag controls how the agent runs — not which evals:
-- **routing-only (default)** — agent loads per-source guides locally and declares intended fetch URLs as `WOULD_FETCH: <url>` lines without executing them. Fast and cheap; use after `AGENTS.md` or guide changes.
+- **routing-only (default)** — agent loads per-source guides locally and declares intended fetch URLs as `WOULD_FETCH: <url>` lines without executing them. WebFetch is disabled. Fast and cheap; use after `AGENTS.md` or guide changes.
 - **full-fetch** — agent makes real WebFetch calls and synthesizes a complete answer graded by an LLM judge. Use for answer-depth validation.
 
-Results are written to `results/full/eval-NN-runN.md` — each file has the prompt, expected key points, actual output, and elapsed time.
+**For `--full-fetch` only:** create `~/.claude-external/settings.json` to pre-authorize WebFetch domains, otherwise the agent can't retrieve live docs:
+```json
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:experienceleague.adobe.com)",
+      "WebFetch(domain:www.aem.live)",
+      "WebFetch(domain:aem.live)",
+      "WebFetch(domain:da.live)",
+      "WebFetch(domain:docs.da.live)",
+      "WebFetch(domain:developer.adobe.com)"
+    ]
+  },
+  "skipAutoPermissionPrompt": true
+}
+```
+
+Results are written to `results/full/eval-NN-runN.md` (gitignored) — each file has the prompt, expected key points, actual output, and elapsed time.

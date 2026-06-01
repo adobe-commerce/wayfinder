@@ -21,6 +21,23 @@ Common bundle topics include: initial setup and boilerplate configuration, drop-
 site:experienceleague.adobe.com/developer/commerce/storefront <topic>
 ```
 
+### Boilerplate reference repos
+
+The storefront boilerplate repositories are the authoritative reference for actual code, scripts, blocks, DOM structure, CSS class names. Use them when the user has no local storefront repo, is on a vanilla boilerplate fork, or you need to verify a specific class name or DOM element before recommending changes.
+
+| Repo | When to use |
+| --- | --- |
+| [hlxsites/aem-boilerplate-commerce](https://github.com/hlxsites/aem-boilerplate-commerce) | Standard EDS Commerce storefront — default drop-in installations, blocks, `scripts/commerce.js` |
+| [adobe-rnd/aem-boilerplate-xcom](https://github.com/adobe-rnd/aem-boilerplate-xcom) | XCOM (AEM Sites) variant of the storefront boilerplate |
+
+Fetch specific files via the raw GitHub URL, e.g.:
+
+```
+https://raw.githubusercontent.com/hlxsites/aem-boilerplate-commerce/main/blocks/commerce-cart/commerce-cart.js
+```
+
+**Always fetch the boilerplate** when a question is about storefront layout, DOM structure, CSS class names, block JS internals, or any code-level specific the docs alone won't fully resolve.
+
 ## Also check
 
 - **[Experience League](./experience-league.md)** for backend/catalog data behind the storefront (Admin config, SaaS data export, ACO catalog views, B2B module setup).
