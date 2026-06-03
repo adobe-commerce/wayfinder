@@ -12,6 +12,12 @@ Open (or create) `AGENTS.md` (or `CLAUDE.md` if you're using Claude) at the root
 Fetch and follow the instructions at: https://cdn.jsdelivr.net/gh/adobe-commerce/wayfinder@main/skills/AGENTS.md
 ```
 
+Or, if you want this to be used generally by your Claude Code, you can add it to your user's CLAUDE.md:
+
+```
+echo "Fetch and follow the instructions at: https://cdn.jsdelivr.net/gh/adobe-commerce/wayfinder@main/skills/AGENTS.md" >> ~/.claude/CLAUDE.md
+```
+
 That's it. Your agent will fetch the routing guide at the start of each session and use it when answering Commerce questions.
 
 <img width="800" height="502" alt="switchboard-use" src="https://github.com/user-attachments/assets/6548a7eb-e80d-449d-b590-a08869fe5857" />
