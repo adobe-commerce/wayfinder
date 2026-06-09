@@ -55,3 +55,15 @@ cp -r results/full results-archive/$(date +%Y-%m-%d)-full
 - Add evals to `evals/full.json` with a unique `id` and a `domain` field (e.g. `commerce-storefront`).
 - `expected_sources` is required (domain or domain+path-prefix). `expected_guides` is recommended — it checks that the agent loaded the right per-source guide, which is the core routing decision.
 - Each eval must have a unique `id` within the file.
+
+## Usage metrics
+
+Track which files are most requested via jsdelivr:
+
+```bash
+python3 scripts/check-stats.py              # text table
+python3 scripts/check-stats.py --top 5      # top N files only
+python3 scripts/check-stats.py --json       # raw JSON output
+```
+
+The script fetches from the jsdelivr stats API and displays request counts.
