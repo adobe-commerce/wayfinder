@@ -41,6 +41,16 @@ jsdelivr tracks requests to the hosted skills files. View stats at:
 - **This version:** https://data.jsdelivr.com/v1/stats/packages/gh/adobe-commerce/wayfinder@main
 - **All versions:** https://data.jsdelivr.com/v1/stats/packages/gh/adobe-commerce/wayfinder
 
+### Check stats locally
+
+Run the stats script to see which files are most requested:
+
+```sh
+python3 scripts/check-stats.py              # text table
+python3 scripts/check-stats.py --top 5      # show top 5 files
+python3 scripts/check-stats.py --json       # raw JSON
+```
+
 ## Running evals
 
 Evals exercise the full routing chain via an isolated Claude config (`~/.claude-external`) that loads only `AGENTS.md` and the per-source guides. All evals live in `evals/full.json`. The scripts set `CLAUDE_CONFIG_DIR` automatically.
