@@ -36,5 +36,5 @@ site:www.aem.live <topic>
 
 ## Also check
 
-- **[Adobe Commerce Storefront](./storefront.md)** for Commerce-specific drop-ins, commerce blocks, or storefront boilerplate — do not use AEM/EDS as the only source for these.
+- **[Adobe Commerce Storefront](./storefront.md)** for Commerce-specific drop-ins, commerce blocks, storefront boilerplate, or storefront-specific CDN/Fastly/VCL — do not use AEM/EDS as the only source for these.
 - **[Document Authoring](./document-authoring.md)** for da.live-specific authoring, DA permissions, and DA org/site setup.

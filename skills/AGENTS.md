@@ -41,6 +41,7 @@ Many questions span multiple sources. Identify every relevant source first, load
 | --- | --- |
 | content scheduling | [AEM / EDS](./docs/aem-eds.md) — content scheduling is an AEM feature, not a storefront feature, though historically it was managed by PaaS |
 | Code change pushed to repo but not showing on aem.live / hlx.live URL | [AEM / EDS](./docs/aem-eds.md) — this is an AEM Code Sync / CDN question, not a storefront question |
+| CDN/Fastly/VCL on a Commerce Storefront project | [AEM / EDS](./docs/aem-eds.md) **and** [Storefront](./docs/storefront.md) — storefront has its own Fastly backend routing/VCL beyond generic EDS CDN |
 | Local dev setup: npm install, how to start the dev server, AEM CLI, `aem up` | [AEM / EDS](./docs/aem-eds.md) — AEM CLI applies to all EDS sites including storefront |
 | Page edited in DA or repo not appearing on live site after publish | [AEM / EDS](./docs/aem-eds.md) — the publish/sync pipeline is EDS infrastructure; DA covers only DA-specific authoring steps |
 | Navigation, header, or footer in an EDS or storefront site | [AEM / EDS](./docs/aem-eds.md) — nav/header/footer are document-driven EDS patterns; [Document Authoring](./docs/document-authoring.md) if the question is specifically about editing the nav document in DA |
