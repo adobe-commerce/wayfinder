@@ -36,5 +36,5 @@ site:www.aem.live <topic>
 
 ## Also check
 
-- **[Adobe Commerce Storefront](./storefront.md)** for Commerce-specific drop-ins, commerce blocks, or storefront boilerplate — do not use AEM/EDS as the only source for these.
+- **[Adobe Commerce Storefront](./storefront.md)** for Commerce-specific drop-ins, commerce blocks, or storefront boilerplate — do not use AEM/EDS as the only source for these. **This also applies to CDN/Fastly/VCL questions**: this file covers generic EDS CDN/caching mechanics only. If the project is a Commerce Storefront, also load `storefront.md` for storefront-specific Fastly backend routing, VCL snippets, and headers (see its *Known starting points* table) — do not answer a Storefront CDN/Fastly question from this file alone.
 - **[Document Authoring](./document-authoring.md)** for da.live-specific authoring, DA permissions, and DA org/site setup.

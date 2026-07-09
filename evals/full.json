@@ -429,6 +429,19 @@
         "commerce-developer",
         "storefront"
       ]
+    },
+    {
+      "id": 38,
+      "prompt": "We're migrating an Adobe Commerce Cloud project with a Storefront (EDS) front end. Our architect wants to review the Fastly VCL setup before go-live — how should backend routing and VCL snippets be configured so Fastly correctly splits traffic between Edge Delivery Services, Catalog Service GraphQL, and the Commerce origin?",
+      "expected_output": "Should not answer from AEM/EDS generic CDN docs alone. Should cover the Storefront-specific Fastly setup: (1) configuring separate Fastly backends for Edge Delivery Services, Catalog Service GraphQL (and its sandbox endpoint), and the default Adobe Commerce origin, each with a request condition set to false/priority 10 to avoid conflicting with VCL routing; (2) the five VCL snippet stages — recv (path-based routing, e.g. commerce paths like graphql/rest/oauth/media/checkout/customer/admin/static go to Commerce, cs-graphql goes to Catalog Service, everything else to Edge Delivery Services), pass/miss (sets the EDS host header and headers like X-BYO-CDN-Type and X-Push-Invalidation), fetch, and deliver; (3) that changing host headers requires a manual Fastly cache purge, and that all /admin paths must route to Commerce to avoid lockout. Should fetch and cite the Storefront CDN configuration page in addition to any generic AEM/EDS caching docs.",
+      "expected_sources": [
+        "experienceleague.adobe.com/developer/commerce/storefront",
+        "aem.live"
+      ],
+      "expected_guides": [
+        "storefront",
+        "aem-eds"
+      ]
     }
   ]
 }

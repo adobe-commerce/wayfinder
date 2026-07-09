@@ -1,6 +1,6 @@
 # Adobe Commerce Storefront — Agent Reference
 
-> Load this file when the question involves the Commerce storefront stack on Edge Delivery Services: drop-in components, commerce blocks, storefront boilerplate, `fstab.yaml` / Code Sync for storefront repos, Storefront Configuration, storefront GraphQL customization, cart/checkout/account/order flows, storefront troubleshooting (CORS, drop-ins not loading, $0 prices), or Storefront SDK usage in the storefront repo.
+> Load this file when the question involves the Commerce storefront stack on Edge Delivery Services: drop-in components, commerce blocks, storefront boilerplate, `fstab.yaml` / Code Sync for storefront repos, Storefront Configuration, storefront GraphQL customization, cart/checkout/account/order flows, storefront troubleshooting (CORS, drop-ins not loading, $0 prices), CDN/Fastly/VCL configuration specific to a storefront project (Fastly backend routing across Edge Delivery Services / Catalog Service / Commerce origins, VCL snippet stages, cache headers, cache-control/TTL behavior for storefront config), or Storefront SDK usage in the storefront repo.
 
 ## Entry points
 
@@ -22,6 +22,7 @@ Verify via the index if any fail:
 | Topic | URL |
 | --- | --- |
 | Price book setup and ACO catalog view / Price Book wiring | `https://experienceleague.adobe.com/developer/commerce/storefront/setup/configuration/price-book-setup` |
+| CDN/Fastly/VCL configuration — backend routing (Edge Delivery Services, Catalog Service GraphQL, Commerce origins), VCL snippet stages (`recv`/`pass`/`miss`/`fetch`/`deliver`), headers (`X-BYO-CDN-Type`, `X-Push-Invalidation`), cache control/TTL for storefront config files | `https://experienceleague.adobe.com/developer/commerce/storefront/setup/configuration/content-delivery-network/` |
 
 ## Site-scoped fallback search
 
@@ -51,4 +52,4 @@ https://raw.githubusercontent.com/hlxsites/aem-boilerplate-commerce/main/blocks/
 - **[Experience League](./experience-league.md)** for backend/catalog data behind the storefront (Admin config, SaaS data export, ACO catalog views, B2B module setup).
 - **[Adobe Commerce Developer docs](./commerce-developer.md)** for shared APIs (storefront events SDK, App Builder integrations, API Mesh).
 - **[Document Authoring](./document-authoring.md)** when authors work in da.live on the same site (block authoring, content publishing).
-- **[AEM / EDS](./aem-eds.md)** for generic EDS block mechanics, CDN, Sidekick, or go-live topics with no Commerce-specific angle.
+- **[AEM / EDS](./aem-eds.md)** for generic EDS block mechanics, Sidekick, or go-live topics with no Commerce-specific angle. For CDN/Fastly/VCL on a storefront project, check **both**: AEM/EDS for generic CDN/VCL mechanics (push invalidation, caching TTLs, custom headers) and the *Known starting points* table above for storefront-specific backend routing, VCL snippets, and headers — do not answer from AEM/EDS alone.
