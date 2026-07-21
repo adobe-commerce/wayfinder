@@ -54,6 +54,7 @@ Many questions span multiple sources. Identify every relevant source first, load
 | EDS Configuration Service, `admin.hlx.page/config/`, site configuration JSON | [AEM / EDS](./docs/aem-eds.md) — Configuration Service is the EDS replacement for `fstab.yaml` |
 | GraphQL mesh or App Builder webhook | [Commerce Developer docs](./docs/commerce-developer.md) for the mesh/webhook itself; add [Storefront](./docs/storefront.md) if the question involves wiring API Mesh as the data source for an EDS storefront (setting `commerce-endpoint` or Storefront Configuration to point at the mesh) |
 | B2B company accounts in Admin | [Experience League](./docs/experience-league.md) |
+| GraphQL schema/types for B2B (Company, NegotiableQuote, PurchaseOrder, RequisitionList) or any GraphQL schema reference question | [Commerce Developer docs](./docs/commerce-developer.md) — schema reference lives on developer.adobe.com; use [Experience League](./docs/experience-league.md) only for configuring the B2B *feature* in Admin, not the schema itself |
 | `scripts/__dropins__/` or `commerce.js` in repo | [Storefront](./docs/storefront.md) |
 | $0 prices, 418 Configuration Error, drop-ins not loading | [Storefront](./docs/storefront.md) + check repo / boilerplate |
 | ACO catalog views, price books, tenant IDs | [Experience League](./docs/experience-league.md) |
