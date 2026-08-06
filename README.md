@@ -41,6 +41,11 @@ jsdelivr tracks requests to the hosted skills files. View stats at:
 - **This version:** https://data.jsdelivr.com/v1/stats/packages/gh/adobe-commerce/wayfinder@main
 - **All versions:** https://data.jsdelivr.com/v1/stats/packages/gh/adobe-commerce/wayfinder
 
+Alternatively, use a tool like https://komed3.github.io/jsdelivr-gh-stats/:
+
+<img width="800" height="502" alt="image" src="https://github.com/user-attachments/assets/346bb74c-0ad8-4015-b89b-a8557ada12d6" />
+
+
 ### Check stats locally
 
 Run the stats script to see which files are most requested:
